@@ -1,5 +1,5 @@
-from interface import executar
+from templates import IndexUI
 
 
 if __name__ == "__main__":
-    executar()
+    IndexUI().main()

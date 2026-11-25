@@ -5,6 +5,10 @@ def ler_id(texto="ID: "):
     return int(input(texto))
 
 
+def ler_preco(texto="Preço: R$ "):
+    return float(input(texto).replace(",", "."))
+
+
 def mostrar_lista(titulo, itens):
     print(f"\n{titulo}")
     if not itens:
@@ -17,78 +21,47 @@ def executar():
     sistema = Servico()
     while True:
         print("\n=== Sistema de Comércio ===")
-        print("1. Cadastrar cliente   2. Listar clientes")
-        print("3. Cadastrar categoria 4. Listar categorias")
-        print("5. Cadastrar produto   6. Listar produtos")
-        print("7. Ajustar estoque     8. Excluir cadastro")
-        print("9. Atualizar cadastro")
+        print("1. Inserir cliente       2. Listar clientes")
+        print("3. Inserir categoria     4. Listar categorias")
+        print("5. Inserir produto       6. Listar produtos")
+        print("7. Atualizar cadastro    8. Excluir cadastro")
+        print("9. Reajustar preços      10. Ajustar estoque")
         print("0. Sair")
         opcao = input("Escolha: ").strip()
 
         try:
             if opcao == "1":
-                sistema.cadastrar_cliente(input("Nome: "), input("E-mail: "))
+                sistema.inserir_cliente(input("Nome: "), input("E-mail: "))
                 print("Cliente cadastrado.")
             elif opcao == "2":
-                mostrar_lista("Clientes", sistema.clientes.listar())
+                mostrar_lista("Clientes", sistema.listar_clientes())
             elif opcao == "3":
-                sistema.cadastrar_categoria(input("Nome da categoria: "))
+                sistema.inserir_categoria(input("Nome da categoria: "))
                 print("Categoria cadastrada.")
             elif opcao == "4":
-                mostrar_lista("Categorias", sistema.categorias.listar())
+                mostrar_lista("Categorias", sistema.listar_categorias())
             elif opcao == "5":
                 nome = input("Nome do produto: ")
-                preco = float(input("Preço: R$ ").replace(",", "."))
+                preco = ler_preco()
                 estoque = int(input("Estoque inicial: "))
                 categoria_id = ler_id("ID da categoria: ")
-                sistema.cadastrar_produto(nome, preco, estoque, categoria_id)
+                sistema.inserir_produto(nome, preco, estoque, categoria_id)
                 print("Produto cadastrado.")
             elif opcao == "6":
-                mostrar_lista("Produtos", sistema.produtos.listar())
+                mostrar_lista("Produtos", sistema.listar_produtos())
             elif opcao == "7":
-                produto_id = ler_id("ID do produto: ")
-                quantidade = int(input("Quantidade (use negativo para retirar): "))
-                sistema.ajustar_estoque(produto_id, quantidade)
-                print("Estoque atualizado.")
+                _atualizar(sistema)
             elif opcao == "8":
-                tipo = input("Excluir (cliente/categoria/produto): ").lower()
-                id = ler_id()
-                daos = {"cliente": sistema.clientes,
-                        "categoria": sistema.categorias,
-                        "produto": sistema.produtos}
-                if tipo == "categoria":
-                    removido = sistema.excluir_categoria(id)
-                elif tipo in daos:
-                    removido = daos[tipo].excluir(id)
-                else:
-                    print("Tipo inválido.")
-                    continue
-                print("Cadastro excluído." if removido else "ID não encontrado.")
+                _excluir(sistema)
             elif opcao == "9":
-                tipo = input("Atualizar (cliente/categoria/produto): ").lower()
-                id = ler_id()
-                if tipo == "cliente":
-                    dao = sistema.clientes
-                    valores = (input("Novo nome: "), input("Novo e-mail: "))
-                elif tipo == "categoria":
-                    dao = sistema.categorias
-                    valores = (input("Novo nome: "),)
-                elif tipo == "produto":
-                    dao = sistema.produtos
-                    nome = input("Novo nome: ")
-                    preco = float(input("Novo preço: R$ ").replace(",", "."))
-                    estoque = int(input("Novo estoque: "))
-                    categoria_id = ler_id("ID da categoria: ")
-                    if sistema.categorias.buscar(categoria_id) is None:
-                        raise ValueError("Categoria não encontrada.")
-                    valores = (nome, preco, estoque, categoria_id)
-                else:
-                    print("Tipo inválido.")
-                    continue
-                if dao.atualizar(id, *valores):
-                    print("Cadastro atualizado.")
-                else:
-                    print("ID não encontrado.")
+                percentual = float(input("Percentual (ex.: 10 ou -5): ").replace(",", "."))
+                sistema.reajustar_produtos(percentual)
+                print("Preços dos produtos atualizados.")
+            elif opcao == "10":
+                sistema.ajustar_estoque(
+                    ler_id("ID do produto: "),
+                    int(input("Quantidade (use negativo para retirar): ")))
+                print("Estoque atualizado.")
             elif opcao == "0":
                 print("Até logo!")
                 break
@@ -96,3 +69,36 @@ def executar():
                 print("Opção inválida.")
         except ValueError as erro:
             print(f"Erro: {erro}")
+
+
+def _atualizar(sistema):
+    tipo = input("Atualizar (cliente/categoria/produto): ").strip().lower()
+    id = ler_id()
+    if tipo == "cliente":
+        atualizado = sistema.atualizar_cliente(
+            id, input("Novo nome: "), input("Novo e-mail: "))
+    elif tipo == "categoria":
+        atualizado = sistema.atualizar_categoria(id, input("Novo nome: "))
+    elif tipo == "produto":
+        atualizado = sistema.atualizar_produto(
+            id, input("Novo nome: "), ler_preco("Novo preço: R$ "),
+            int(input("Novo estoque: ")), ler_id("ID da categoria: "))
+    else:
+        print("Tipo inválido.")
+        return
+    print("Cadastro atualizado." if atualizado else "ID não encontrado.")
+
+
+def _excluir(sistema):
+    tipo = input("Excluir (cliente/categoria/produto): ").strip().lower()
+    id = ler_id()
+    operacoes = {
+        "cliente": sistema.excluir_cliente,
+        "categoria": sistema.excluir_categoria,
+        "produto": sistema.excluir_produto,
+    }
+    if tipo not in operacoes:
+        print("Tipo inválido.")
+        return
+    removido = operacoes[tipo](id)
+    print("Cadastro excluído." if removido else "ID não encontrado.")
