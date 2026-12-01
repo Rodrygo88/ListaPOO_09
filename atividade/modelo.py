@@ -1,5 +1,4 @@
 class Modelo:
-    """Base simples para conversão entre objetos e dicionários."""
     def para_dicionario(self):
         return dict(vars(self))
 

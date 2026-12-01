@@ -1,5 +1,3 @@
-"""Telas Streamlit do sistema de comércio eletrônico (Lista POO 09)."""
-
 import streamlit as st
 
 from servico import Servico

@@ -10,7 +10,6 @@ class Servico:
         self.vendas = VendaDAO()
         self.itens_venda = VendaItemDAO()
 
-    # Clientes
     def inserir_cliente(self, nome, email):
         return self.clientes.inserir_objeto(Cliente(0, nome, email))
 
@@ -28,7 +27,6 @@ class Servico:
     def excluir_cliente(self, id):
         return self.clientes.excluir(id)
 
-    # Categorias
     def inserir_categoria(self, nome):
         return self.categorias.inserir_objeto(Categoria(0, nome))
 
@@ -48,7 +46,6 @@ class Servico:
             raise ValueError("A categoria possui produtos cadastrados.")
         return self.categorias.excluir(id)
 
-    # Produtos
     def inserir_produto(self, nome, preco, estoque, categoria_id):
         self._validar_produto(preco, estoque, categoria_id)
         return self.produtos.inserir_objeto(
@@ -70,7 +67,6 @@ class Servico:
         return self.produtos.excluir(id)
 
     def reajustar_produtos(self, percentual):
-        """Aplica percentual positivo (reajuste) ou negativo (promoção)."""
         percentual = float(percentual)
         if percentual <= -100:
             raise ValueError("O percentual não pode reduzir o preço a zero ou menos.")
@@ -81,7 +77,6 @@ class Servico:
                 produto.estoque, produto.categoria_id)
         return self.produtos.listar()
 
-    # Compatibilidade com os nomes da versão anterior.
     def ajustar_estoque(self, produto_id, quantidade):
         produto = self.listar_id_produto(produto_id)
         if produto is None:

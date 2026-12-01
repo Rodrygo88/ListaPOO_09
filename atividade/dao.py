@@ -67,7 +67,6 @@ class DAO:
                       ensure_ascii=False, indent=2)
         temporario.replace(self.caminho)
 
-    # Nomes em maiúscula também aparecem no enunciado da lista.
     Inserir = inserir
     Listar = listar
     Listar_Id = listar_id
